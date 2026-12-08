@@ -5,7 +5,7 @@
 > **Auto-seeded default admin on first deploy**
 >
 > - **Email:** `admin@example.com`
-> - **Password:** `ChangeMePocketbase2026!` (placeholder — **rotate immediately** in `/_/` → **Settings → Admins** after first login; the placeholder is identical across every marketplace deploy of this template).
+> - **Password:** `${{secret(16)}}` (placeholder — **rotate immediately** in `/_/` → **Settings → Admins** after first login; the placeholder is identical across every marketplace deploy of this template).
 > - **Auth API (v0.23+):** `POST /api/collections/_superusers/auth-with-password`
 
 A production-ready [PocketBase](https://pocketbase.io) template for Railway — single-binary SQLite + admin UI + REST API. First deploy auto-seeds that admin superuser at `/_/` and you can rotate the password inline from the admin UI. The same login / API surface stays valid through redeploys; only the rotate step needs to happen on day-zero.
@@ -50,7 +50,7 @@ A production-ready [PocketBase](https://pocketbase.io) template for Railway — 
 | `PORT` | No | `8080` | HTTP listen port (Railway sets this automatically) |
 | `ENCRYPTION_KEY` | No | — | 32-character hex key for encrypting app settings. Generate with `openssl rand -hex 16` |
 | `ADMIN_USER` | No | `admin@example.com` | Email of the first PocketBase superuser. Auto-seeded once on first boot only (when the volume is empty). |
-| `ADMIN_PASSWORD` | No | `ChangeMePocketbase2026!` | Initial password (≥5 chars) for the auto-seeded first superuser. Default is a **generic placeholder** that is identical across every marketplace deploy of this template — **rotate from the admin UI immediately after first login** (see First Boot Admin Setup → Rotate below). |
+| `ADMIN_PASSWORD` | No | `${{secret(16)}}` | Initial password (≥5 chars) for the auto-seeded first superuser. Default is a **generic placeholder** that is identical across every marketplace deploy of this template — **rotate from the admin UI immediately after first login** (see First Boot Admin Setup → Rotate below). |
 
 ## Getting Started
 
@@ -69,7 +69,7 @@ PocketBase ships **without any default admin credentials** — you must create t
 In the Railway deploy form (or `.env`), set both:
 
 - `ADMIN_USER` — your email (PocketBase CLI enforces valid email format). Default: `admin@example.com`.
-- `ADMIN_PASSWORD` — at least 5 characters. **Default placeholder:** `ChangeMePocketbase2026!` — see “Rotate after first login” below before relying on it.
+- `ADMIN_PASSWORD` — at least 5 characters. **Default placeholder:** `${{secret(16)}}` — see “Rotate after first login” below before relying on it.
 
 The entrypoint script (`docker-entrypoint.sh`) detects the empty `/pb_data` volume on first boot and runs `pocketbase superuser create "$ADMIN_USER" "$ADMIN_PASSWORD"`. Subsequent deploys leave credentials alone — the script only seeds when `data.db` is absent, so redeploys and restarts are safe. Log in at `https://{your-app}.up.railway.app/_/`.
 
@@ -92,9 +92,9 @@ Or wipe the volume in the Railway dashboard (Service → Settings → Volume →
 
 **⚠️ Rotate after first login (mandatory for marketplace deploys)**
 
-The shipped default `ADMIN_PASSWORD=ChangeMePocketbase2026!` is a **generic placeholder**. Because Railway template `serializedConfig` is publicly readable, every marketplace deployment of this template starts with **the same initial password** until rotated. Treat the default as compromised on day zero. Two equivalent ways to rotate:
+The shipped default `ADMIN_PASSWORD=${{secret(16)}}` is a **generic placeholder**. Because Railway template `serializedConfig` is publicly readable, every marketplace deployment of this template starts with **the same initial password** until rotated. Treat the default as compromised on day zero. Two equivalent ways to rotate:
 
-- **From the admin UI (easiest)** — log in at `/_/` with `admin@example.com` / `ChangeMePocketbase2026!`, then **Settings → Admins** → edit your superuser record → set a new password.
+- **From the admin UI (easiest)** — log in at `/_/` with `admin@example.com` / `${{secret(16)}}`, then **Settings → Admins** → edit your superuser record → set a new password.
 - **From the CLI via `railway run`** — `scripts/railway.sh run --service pocketbase "pocketbase superuser upsert admin@example.com 'YOUR_NEW_PASSWORD' --dir=/pb_data"`
 
 After rotating, optionally also update the `ADMIN_PASSWORD` env var on the Railway dashboard to match, so any environment-aware tooling (e.g. the API curl example below) references the latest value. Redeploys leave the rotated password alone — the entrypoint only re-seeds when `data.db` is absent.
