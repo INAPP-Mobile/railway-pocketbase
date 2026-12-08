@@ -2,6 +2,10 @@
 
 [![Deploy on Railway](https://railway.app/button.svg)](https://railway.com/new/template/pocketbase-5)
 
+![PocketBase admin UI](assets/screenshot.png)
+
+*Screenshot from the upstream PocketBase project.*
+
 > **Auto-seeded default admin on first deploy**
 >
 > - **Email:** `admin@example.com`
